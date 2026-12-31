@@ -31,6 +31,8 @@ const {
 					página /[categoria] (ver src/pages/[categoria].astro). Si se
 					agrega o saca una categoría ahí, el menú se actualiza solo. */}
 				{CATEGORIAS.map((cat) => <a href={ruta(`/${cat.id}`)}>{cat.label}</a>)}
+				<a href={ruta('/recorridos')}>Recorridos</a>
+				<a href={ruta('/mi-viaje')}>Mi viaje<span data-contador hidden></span></a>
 			</nav>
 		</header>
 
@@ -47,6 +49,37 @@ const {
 		</footer>
 	</body>
 </html>
+
+{/* Maneja todos los corazones de la página y el contador del menú. Usa un
+	solo listener en el documento, en vez de uno por cada botón. */}
+<script>
+	import { alternarLugar, leerViaje } from '../lib/mi-viaje';
+
+	function actualizar() {
+		const ids = leerViaje();
+		document.querySelectorAll<HTMLButtonElement>('[data-guardar]').forEach((boton) => {
+			const guardado = ids.includes(boton.dataset.guardar!);
+			boton.hidden = false;
+			boton.setAttribute('aria-pressed', String(guardado));
+			const texto = boton.querySelector('[data-texto]');
+			if (texto) texto.textContent = guardado ? 'Guardado en Mi viaje' : 'Guardar en Mi viaje';
+		});
+		const contador = document.querySelector<HTMLElement>('[data-contador]')!;
+		contador.hidden = ids.length === 0;
+		contador.textContent = ` (${ids.length})`;
+	}
+
+	document.addEventListener('click', (evento) => {
+		const boton = (evento.target as Element).closest<HTMLElement>('[data-guardar]');
+		if (boton) alternarLugar(boton.dataset.guardar!);
+	});
+	document.addEventListener('viaje:cambio', actualizar);
+	// 'storage' avisa si la lista cambió en otra pestaña; 'pageshow', si se
+	// volvió con el botón Atrás a una página que quedó en memoria.
+	window.addEventListener('storage', actualizar);
+	window.addEventListener('pageshow', actualizar);
+	actualizar();
+</script>
 
 {/* is:global: estas reglas NO llevan el hash de alcance por componente que
 	Astro le pone a los <style> normales. Van acá porque tienen que aplicar a
@@ -104,13 +137,41 @@ const {
 	.site-header nav a {
 		color: white;
 		text-decoration: none;
-		margin-left: 1.25rem;
 		opacity: 0.9;
 	}
 
 	.site-header nav a:hover {
 		opacity: 1;
 		text-decoration: underline;
+	}
+
+	.site-header nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem 1.25rem;
+	}
+
+	/* Marcador con número que usa src/lib/mapa-paradas.ts. Leaflet crea el
+	   elemento desde JS, por eso el estilo tiene que ser global. */
+	.pin-numerado {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: var(--verde-oscuro);
+		color: white;
+		font-weight: 700;
+		border: 2px solid white;
+		border-radius: 50%;
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+	}
+
+	@media print {
+		.site-header,
+		.site-footer,
+		[data-guardar],
+		.no-imprimir {
+			display: none !important;
+		}
 	}
 
 	.site-footer {

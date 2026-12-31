@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { iconoCategoria } from '../lib/categorias';
 import { ruta } from '../lib/rutas';
+import BotonGuardar from './BotonGuardar.astro';
 
 // CollectionEntry<'museos'> tipa `lugar` como una entrada real de la
 // colección "museos" (frontmatter validado por content.config.ts), en vez de
@@ -16,7 +17,7 @@ const { nombre, descripcion, categoria, horario, entrada, rating, resenas, foto 
 
 <!-- Componente reusable: la ficha con foto + rating + horario que usan tanto
 	 la home (index.astro) como las páginas de categoría ([categoria].astro). -->
-<li class="tarjeta">
+<li class="tarjeta" data-lugar={lugar.id}>
 	{/* lugar.id es el nombre del archivo .md (sin extensión), ej. "belgrano".
 		Las páginas de detalle siempre viven bajo /museos/<id>, sin importar la
 		categoría del lugar. */}
@@ -48,10 +49,19 @@ const { nombre, descripcion, categoria, horario, entrada, rating, resenas, foto 
 			</div>
 		</div>
 	</a>
+	{/* Fuera del <a>: un botón dentro de un link no es HTML válido. */}
+	<div class="guardar-wrap"><BotonGuardar id={lugar.id} nombre={nombre} /></div>
 </li>
 
 <style>
+	.guardar-wrap {
+		position: absolute;
+		top: 0.6rem;
+		right: 0.6rem;
+	}
+
 	.tarjeta {
+		position: relative;
 		background: white;
 		border-radius: 0.9rem;
 		overflow: hidden;

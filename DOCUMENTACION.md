@@ -330,6 +330,26 @@ horarios de forma clara y considerar un aviso general para los visitantes.
       la vista con 43 cargados). Se agregó `.lugares[hidden] { display: none; }`
       explícito para resolverlo.
 
+16. **Ideas tomadas de otros sitios de turismo** (2026-12-31). Se tomaron
+    funciones, no textos, fotos ni diseño:
+    - **"Mi viaje"** (`/mi-viaje`), como los favoritos de
+      [Visit Napa Valley](https://www.visitnapavalley.com/favorites/) y el
+      [Trip Builder de Tourism Oxford](https://www.tourismoxford.ca/tripbuilder/).
+      El corazón guarda el lugar en `localStorage` (sin backend ni cuentas) y
+      el link compartido lleva los lugares en la URL (`?lugares=a,b,c`).
+      Lógica en `src/lib/mi-viaje.ts`; los corazones los maneja un único
+      script en `Layout.astro`.
+    - **Recorridos** (`/recorridos`), como los itinerarios de
+      [Traverse City](https://www.traversecity.com/plan/). Sumar uno = agregar
+      un `.md` en `src/content/recorridos/` con las paradas en orden (máximo 5,
+      el límite del link de ruta de Google Maps en celular).
+    - **"Qué hay cerca"** en cada ficha: el museo, el lugar para comer y el
+      alojamiento más próximos, calculados al generar el sitio.
+    - **Dato a confirmar:** la [guía oficial de prestadores](https://argentina.gob.ar/sites/default/files/2024/05/concepcion_-_alojamientos_y_prestadores.pdf)
+      da otros horarios para los museos (martes y domingo de 16 a 18; miércoles
+      a sábado de 9 a 11 y de 16 a 18) y para el Centro de Interpretación (15 a
+      18, lunes cerrado). No se cambiaron las fichas.
+
 ### Comandos aprendidos
 
 - `node --version` — ver versión de Node instalada.

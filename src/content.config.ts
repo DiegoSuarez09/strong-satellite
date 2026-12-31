@@ -1,4 +1,4 @@
-import { defineCollection } from 'astro:content';
+import { defineCollection, reference } from 'astro:content';
 import { z } from 'astro/zod'; // En Astro 7 el helper `z` se importa desde acá (astro:content lo dejó deprecado).
 import { glob } from 'astro/loaders';
 
@@ -38,6 +38,25 @@ const museos = defineCollection({
 	}),
 });
 
+// Colección "recorridos": cada .md es un paseo sugerido. No repite los datos
+// de los lugares, solo guarda qué paradas tiene y en qué orden: `reference`
+// apunta al nombre del archivo en src/content/museos/ (sin el .md).
+const recorridos = defineCollection({
+	loader: glob({ pattern: '**/*.md', base: './src/content/recorridos' }),
+	schema: z.object({
+		titulo: z.string(),
+		resumen: z.string(),
+		modo: z.enum(['walking', 'driving']), // cómo conviene hacerlo
+		orden: z.number(),
+		consejo: z.string(),
+		// Máximo 5: es lo que admite el link de ruta de Google Maps en celular.
+		paradas: z
+			.array(z.object({ lugar: reference('museos'), nota: z.string() }))
+			.min(2)
+			.max(5),
+	}),
+});
+
 // Registra la colección con el nombre "museos" para que el resto del sitio
 // pueda pedirla con getCollection('museos').
-export const collections = { museos };
+export const collections = { museos, recorridos };

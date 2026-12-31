@@ -1,0 +1,73 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import { ruta } from '../../lib/rutas';
+
+const recorridos = (await getCollection('recorridos')).sort(
+	(a, b) => a.data.orden - b.data.orden
+);
+---
+
+<Layout
+	title="Recorridos"
+	description="Recorridos sugeridos por Concepción del Yaguareté Corá: centro histórico a pie, una tarde con chicos y qué ver antes de entrar al Iberá."
+>
+	<h1>Recorridos sugeridos</h1>
+	<p>Paseos cortos para aprovechar el pueblo, con las paradas en orden y su mapa.</p>
+
+	<ul class="recorridos">
+		{recorridos.map(({ id, data }) => (
+			<li>
+				<a href={ruta(`/recorridos/${id}`)}>
+					<h2>{data.titulo}</h2>
+					<p>{data.resumen}</p>
+					<p class="meta">
+						{data.paradas.length} paradas · {data.modo === 'walking' ? 'A pie' : 'En auto o en bici'}
+					</p>
+				</a>
+			</li>
+		))}
+	</ul>
+</Layout>
+
+<style>
+	.recorridos {
+		list-style: none;
+		margin: 1.5rem 0 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+		gap: 1.25rem;
+	}
+
+	.recorridos a {
+		display: block;
+		height: 100%;
+		padding: 1.25rem;
+		background: white;
+		border: 1px solid #e4ddcc;
+		border-radius: 0.5rem;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.recorridos a:hover {
+		border-color: var(--verde);
+	}
+
+	h2 {
+		margin: 0 0 0.4rem;
+		font-size: 1.2rem;
+		color: var(--verde-oscuro);
+	}
+
+	.recorridos p {
+		margin: 0;
+	}
+
+	.recorridos .meta {
+		margin-top: 0.75rem;
+		font-size: 0.9rem;
+		color: var(--tierra);
+	}
+</style>

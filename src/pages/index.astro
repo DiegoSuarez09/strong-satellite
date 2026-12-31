@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { CATEGORIAS } from '../lib/categorias';
+import { ruta } from '../lib/rutas';
 import TarjetaLugar from '../components/TarjetaLugar.astro';
 import 'leaflet/dist/leaflet.css';
 
@@ -33,6 +34,10 @@ const datosLugares = JSON.stringify(porCategoria).replace(/</g, '\\u003c');
 	<p>
 		Museos, gastronomía y alojamientos de Concepción del Yaguareté Corá,
 		Corrientes, en un solo lugar.
+	</p>
+	<p>
+		¿No sabés por dónde empezar? Mirá los <a href={ruta('/recorridos')}>recorridos sugeridos</a>
+		o tocá el corazón de cada lugar para armar <a href={ruta('/mi-viaje')}>tu propio viaje</a>.
 	</p>
 
 	<section class="explorador">

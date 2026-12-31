@@ -3,6 +3,8 @@ import Layout from '../../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { etiquetaCategoria, iconoCategoria } from '../../lib/categorias';
 import { ruta } from '../../lib/rutas';
+import { distanciaMetros, formatearDistancia } from '../../lib/geo';
+import BotonGuardar from '../../components/BotonGuardar.astro';
 
 // Genera una página de detalle por cada lugar de la colección, con URL
 // /museos/<id-del-archivo> (ej: /museos/belgrano, a partir de belgrano.md).
@@ -43,6 +45,17 @@ const {
 // (pin sin ficha), pero garantiza caer en el punto exacto.
 const consultaMapa = direccion ? `${nombre}, ${direccion}` : `${lat},${lng}`;
 const urlGoogleMaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consultaMapa)}`;
+
+// "Qué hay cerca": el museo, el lugar para comer y el alojamiento más próximos
+// a este. Uno de cada tipo, para no llenar la lista de bancos y farmacias. Se
+// calcula al generar el sitio, así que no suma JavaScript a la página.
+const otros = (await getCollection('museos'))
+	.filter((otro) => otro.id !== lugar.id)
+	.map((otro) => ({ ...otro, metros: distanciaMetros(lugar.data, otro.data) }))
+	.sort((a, b) => a.metros - b.metros);
+const cercanos = ['museo', 'gastronomia', 'alojamiento']
+	.map((cat) => otros.find((otro) => otro.data.categoria === cat))
+	.filter((otro) => otro !== undefined);
 ---
 
 <Layout title={nombre} description={descripcion}>
@@ -89,9 +102,12 @@ const urlGoogleMaps = `https://www.google.com/maps/search/?api=1&query=${encodeU
 				)}
 			</dl>
 
-			<a class="boton-mapa" href={urlGoogleMaps} target="_blank" rel="noopener noreferrer">
-				Abrir en Google Maps
-			</a>
+			<div class="acciones">
+				<a class="boton-mapa" href={urlGoogleMaps} target="_blank" rel="noopener noreferrer">
+					Abrir en Google Maps
+				</a>
+				<BotonGuardar id={lugar.id} nombre={nombre} conTexto />
+			</div>
 
 			{fuente && (
 				<p class="fuente">
@@ -100,6 +116,20 @@ const urlGoogleMaps = `https://www.google.com/maps/search/?api=1&query=${encodeU
 			)}
 		</div>
 	</article>
+
+	<section class="cerca">
+		<h2>Qué hay cerca</h2>
+		<ul>
+			{cercanos.map((otro) => (
+				<li>
+					<span aria-hidden="true">{iconoCategoria(otro.data.categoria)}</span>
+					<a href={ruta(`/museos/${otro.id}`)}>{otro.data.nombre}</a>
+					<span class="metros">a {formatearDistancia(otro.metros)}</span>
+				</li>
+			))}
+		</ul>
+		<p class="aclaracion">Distancias en línea recta.</p>
+	</section>
 </Layout>
 
 <style>
@@ -182,6 +212,47 @@ const urlGoogleMaps = `https://www.google.com/maps/search/?api=1&query=${encodeU
 
 	dd {
 		margin: 0;
+	}
+
+	.acciones {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.cerca {
+		max-width: 40rem;
+		margin-top: 2rem;
+	}
+
+	.cerca h2 {
+		margin: 0 0 0.75rem;
+		font-size: 1.25rem;
+		color: var(--verde-oscuro);
+	}
+
+	.cerca ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.cerca li {
+		display: flex;
+		gap: 0.6rem;
+		padding: 0.6rem 0;
+		border-bottom: 1px solid #e4ddcc;
+	}
+
+	.metros {
+		margin-left: auto;
+		white-space: nowrap;
+	}
+
+	.aclaracion {
+		margin: 0.5rem 0 0;
+		font-size: 0.8rem;
+		color: var(--gris);
 	}
 
 	.boton-mapa {

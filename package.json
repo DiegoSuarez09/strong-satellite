@@ -12,6 +12,8 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@fontsource-variable/figtree": "^6.0.1",
+    "@fontsource/young-serif": "^6.0.2",
     "astro": "^7.1.6",
     "leaflet": "^1.9.4"
   }

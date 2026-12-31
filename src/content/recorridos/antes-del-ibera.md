@@ -1,6 +1,7 @@
 ---
 titulo: "Antes de entrar al Iberá"
 resumen: "Informate, conocé el humedal y la vida de campo antes de salir a los esteros."
+foto: "ciervo"
 modo: "driving"
 orden: 3
 consejo: "El horario del Centro de Interpretación no está confirmado. Preguntalo en la Oficina de Informes, que es la primera parada."

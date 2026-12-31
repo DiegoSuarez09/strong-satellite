@@ -1,0 +1,87 @@
+---
+// Dibujo para los lugares que no tienen foto: un paisaje de los esteros con un
+// motivo según la categoría. El cielo cambia según el nombre del lugar, así
+// una lista larga no queda toda igual (y cada lugar conserva siempre el suyo).
+import type { CategoriaId } from '../lib/categorias';
+
+interface Props {
+	categoria: CategoriaId;
+	semilla: string;
+}
+const { categoria, semilla } = Astro.props;
+
+const CIELOS = [
+	{ alto: '#e39a5b', medio: '#f0b878', bajo: '#f8d9a4', sol: '#fff1cf', monte: '#4a5a3c', agua: '#c98a5c' },
+	{ alto: '#7fb2c4', medio: '#a9ccd2', bajo: '#dfe8d8', sol: '#fffbe6', monte: '#3f6b4f', agua: '#8fbac0' },
+	{ alto: '#26405a', medio: '#3f5f78', bajo: '#c98f78', sol: '#f7e3c0', monte: '#1c332f', agua: '#4c6a7c' },
+];
+const numero = [...semilla].reduce((suma, letra) => suma + letra.charCodeAt(0), 0);
+const c = CIELOS[numero % CIELOS.length];
+const solX = 70 + (numero % 5) * 65;
+---
+
+<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+	<rect width="400" height="220" fill={c.alto}></rect>
+	<path d="M0 62q100-18 200 0t200 0v158H0z" fill={c.medio}></path>
+	<path d="M0 104q100 14 200 0t200 0v116H0z" fill={c.bajo}></path>
+	<circle cx={solX} cy="74" r="22" fill={c.sol}></circle>
+	<path
+		d="M0 146q18-20 40-8 14-22 40-6 26-14 48 4 30-12 52 2 24-20 50-4 26-12 44 4 30-18 56 0 24-14 70 6v40H0z"
+		fill={c.monte}
+		opacity=".75"></path>
+	<rect y="160" width="400" height="60" fill={c.monte}></rect>
+	<path d="M0 196q50-9 100 0t100 0 100 0 100 0v24H0z" fill={c.agua}></path>
+	<path d="M30 208h54M150 212h70M290 207h60" stroke={c.sol} stroke-width="2" stroke-linecap="round" opacity=".6"
+	></path>
+
+	{categoria === 'museo' && (
+		<g>
+			<path d="M128 172v-46h150v46z" fill="#fbf7ec" />
+			<path d="M112 128l91-40 91 40z" fill="#a3472c" />
+			<path d="M122 128v44M150 128v44M256 128v44M284 128v44" stroke="#5b3621" stroke-width="5" />
+			<path d="M190 172v-26a13 13 0 0 1 26 0v26z" fill="#5b3621" />
+			<path d="M308 172V98h34v74M302 98l23-16 23 16zM308 126h34" fill="none" stroke="#5b3621" stroke-width="5" />
+		</g>
+	)}
+	{categoria === 'gastronomia' && (
+		<g>
+			<path d="M200 84l-52 92M200 84l52 92M200 84v32" stroke="#3b2618" stroke-width="5" stroke-linecap="round" />
+			<path d="M178 176q-6-18 10-28 2 10 8 10 0-14 12-20 0 14 10 20 8 8 2 18z" fill="#e2702d" />
+			<path d="M192 176q-2-10 8-16 8 8 6 16z" fill="#f9cf62" />
+			<path d="M170 116h60q2 34-30 34t-30-34z" fill="#231c18" />
+			<path d="M165 116h70" stroke="#4b3f37" stroke-width="6" stroke-linecap="round" />
+		</g>
+	)}
+	{categoria === 'alojamiento' && (
+		<g>
+			<path d="M118 176q8-50 2-92M286 176q-8-50-2-92" fill="none" stroke="#5b3621" stroke-width="7" />
+			<g fill="none" stroke="#2f5b3a" stroke-width="8" stroke-linecap="round">
+				<path d="M120 84q-26-16-44 4M120 84q-20-32-36-26M120 84q4-32 24-32M120 84q26-18 44 2" />
+				<path d="M284 84q-26-18-44 2M284 84q-4-32-24-32M284 84q20-32 36-26M284 84q26-16 44 4" />
+			</g>
+			<path d="M121 118q81 72 162 0-20 52-81 52t-81-52z" fill="#fbf7ec" />
+			<path d="M142 139q60 40 120 0M160 155q42 20 84 0" fill="none" stroke="#c9542f" stroke-width="5" />
+		</g>
+	)}
+	{categoria === 'punto_interes' && (
+		<g>
+			<path d="M204 176q-4-34 0-62M204 138l24-24M203 146l-22-22" fill="none" stroke="#5b3621" stroke-width="8" stroke-linecap="round" />
+			<g fill="#8d74b8">
+				<circle cx="170" cy="104" r="26" />
+				<circle cx="204" cy="82" r="32" />
+				<circle cx="240" cy="102" r="28" />
+			</g>
+			<path d="M262 158h58M262 148h58M270 158v18M312 158v18" stroke="#fbf7ec" stroke-width="5" stroke-linecap="round" />
+			<path d="M108 176v-62" stroke="#231c18" stroke-width="5" />
+			<circle cx="108" cy="106" r="10" fill="#fbe9ae" />
+		</g>
+	)}
+</svg>
+
+<style>
+	svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+</style>

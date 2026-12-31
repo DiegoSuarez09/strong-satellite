@@ -1,7 +1,8 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { iconoCategoria } from '../lib/categorias';
 import { ruta } from '../lib/rutas';
+import Foto from './Foto.astro';
+import Ilustracion from './Ilustracion.astro';
 import BotonGuardar from './BotonGuardar.astro';
 
 // CollectionEntry<'museos'> tipa `lugar` como una entrada real de la
@@ -24,11 +25,9 @@ const { nombre, descripcion, categoria, horario, entrada, rating, resenas, foto 
 	<a class="tarjeta-link" href={ruta(`/museos/${lugar.id}`)}>
 		<div class="foto-wrap">
 			{foto ? (
-				<img class="foto" src={foto} alt={nombre} loading="lazy" />
+				<Foto id={foto} sizes="(max-width: 640px) 100vw, 380px" />
 			) : (
-				// Si no hay foto cargada, cae al ícono de la categoría en vez de
-				// dejar un hueco vacío.
-				<div class="icono" aria-hidden="true">{iconoCategoria(categoria)}</div>
+				<Ilustracion categoria={categoria} semilla={lugar.id} />
 			)}
 			{/* Sin rating (ej. un punto de interés tipo comisaría), no se
 				muestra el sello — no tiene sentido "0 ★" ni inventar un número. */}
@@ -66,13 +65,10 @@ const { nombre, descripcion, categoria, horario, entrada, rating, resenas, foto 
 		border-radius: 0.9rem;
 		overflow: hidden;
 		box-shadow: 0 3px 14px rgba(0, 0, 0, 0.08);
-		transition:
-			transform 0.18s ease,
-			box-shadow 0.18s ease;
+		transition: box-shadow 0.18s ease;
 	}
 
 	.tarjeta:hover {
-		transform: translateY(-4px);
 		box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
 	}
 
@@ -84,23 +80,8 @@ const { nombre, descripcion, categoria, horario, entrada, rating, resenas, foto 
 
 	.foto-wrap {
 		position: relative;
-		height: 160px;
-	}
-
-	.foto {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-
-	.icono {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		height: 100%;
-		font-size: 2.25rem;
-		background: linear-gradient(135deg, var(--verde), var(--verde-oscuro));
+		height: 200px;
+		overflow: hidden;
 	}
 
 	.rating {
@@ -121,7 +102,8 @@ const { nombre, descripcion, categoria, horario, entrada, rating, resenas, foto 
 
 	.cuerpo h2 {
 		margin: 0 0 0.4rem;
-		font-size: 1.1rem;
+		font-size: 1.25rem;
+		line-height: 1.2;
 		color: var(--verde-oscuro);
 	}
 

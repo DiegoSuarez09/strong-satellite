@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { FOTOS, FOTO_IDS, paginaFoto, urlLicencia } from '../lib/fotos';
+---
+
+<Layout title="Créditos de las fotos" description="Autores y licencias de las fotos de esta guía.">
+	<div class="contenido">
+		<h1>Créditos de las fotos</h1>
+		<p>
+			Las fotos son de Wikimedia Commons y tienen licencia libre. Algunas se muestran
+			recortadas. Gracias a quienes las compartieron.
+		</p>
+		<ul>
+			{FOTO_IDS.map((id) => (
+				<li>
+					<a href={paginaFoto(id)}>{FOTOS[id].alt}</a>. {FOTOS[id].autor},
+					<a href={urlLicencia(id)}>{FOTOS[id].licencia}</a>.
+				</li>
+			))}
+		</ul>
+	</div>
+</Layout>
+
+<style>
+	ul {
+		padding-left: 1.2rem;
+	}
+
+	li {
+		margin: 0.6rem 0;
+	}
+</style>

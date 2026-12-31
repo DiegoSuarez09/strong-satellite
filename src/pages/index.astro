@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import { CATEGORIAS } from '../lib/categorias';
 import { ruta } from '../lib/rutas';
 import TarjetaLugar from '../components/TarjetaLugar.astro';
+import Foto from '../components/Foto.astro';
 import 'leaflet/dist/leaflet.css';
 
 // Todo lo de este bloque corre EN EL SERVIDOR al generar la página (no en el
@@ -20,6 +21,15 @@ const porCategoria = Object.fromEntries(
 	CATEGORIAS.map(({ id }) => [id, lugares.filter((lugar) => lugar.data.categoria === id)])
 );
 
+// Los tres que se destacan en grande, en este orden.
+const imperdibles = ['belgrano', 'la-pilarcita', 'parroquia-inmaculada-concepcion'].map(
+	(id) => lugares.find((lugar) => lugar.id === id)!
+);
+
+const recorridos = (await getCollection('recorridos')).sort(
+	(a, b) => a.data.orden - b.data.orden
+);
+
 // El script del navegador (más abajo) necesita estos mismos datos para armar
 // los marcadores del mapa, pero el server y el navegador no comparten
 // memoria: hay que "congelar" el objeto a texto JSON para poder mandarlo
@@ -29,17 +39,87 @@ const porCategoria = Object.fromEntries(
 const datosLugares = JSON.stringify(porCategoria).replace(/</g, '\\u003c');
 ---
 
-<Layout title="Inicio">
-	<h1>Concepción del Yaguareté Corá</h1>
-	<p>
-		Museos, gastronomía y alojamientos de Concepción del Yaguareté Corá,
-		Corrientes, en un solo lugar.
-	</p>
-	<p>
-		¿No sabés por dónde empezar? Mirá los <a href={ruta('/recorridos')}>recorridos sugeridos</a>
-		o tocá el corazón de cada lugar para armar <a href={ruta('/mi-viaje')}>tu propio viaje</a>.
-	</p>
+<Layout title="Inicio" sobreFoto>
+	<section class="portada">
+		<Foto id="carambola" sizes="100vw" posicion="50% 62%" prioridad />
+		<div class="portada-texto">
+			<h1>Concepción del Yaguareté Corá</h1>
+			<p>Un pueblo correntino de calles de arena, a las puertas del Iberá.</p>
+			<div class="acciones">
+				<a class="boton" href="#explorar">Explorar el mapa</a>
+				<a class="boton claro" href={ruta('/recorridos')}>Ver recorridos</a>
+			</div>
+		</div>
+	</section>
 
+	<nav class="categorias" aria-label="Categorías">
+		{CATEGORIAS.map((cat) => (
+			<a href={ruta(`/${cat.id}`)}>
+				<Foto id={cat.foto} alt="" sizes="(max-width: 860px) 50vw, 25vw" />
+				<span class="rotulo">
+					<strong>{cat.label}</strong>
+					{porCategoria[cat.id].length} lugares
+				</span>
+			</a>
+		))}
+	</nav>
+
+	<section class="franja">
+		<h2>Para empezar por el pueblo</h2>
+		<div class="imperdibles">
+			{imperdibles.map(({ id, data }) => (
+				<a href={ruta(`/museos/${id}`)}>
+					<div class="marco">
+						<Foto id={data.foto!} sizes="(max-width: 860px) 100vw, 50vw" />
+					</div>
+					<h3>{data.nombre}</h3>
+					<p>{data.entrada === 'Libre y gratuita' ? 'Entrada gratuita. ' : ''}{data.horario}</p>
+				</a>
+			))}
+		</div>
+	</section>
+
+	<section class="ibera">
+		<Foto id="tormenta" alt="" sizes="100vw" />
+		<div class="ibera-cuerpo">
+			<div>
+				<h2>El Iberá empieza acá</h2>
+				<p>
+					El Portal Carambola queda a 25 km del centro, por camino de ripio y tierra. Se
+					recorre en lancha, en kayak o en canoa tirada por caballos, siempre atento a los
+					carpinchos, los yacarés y los ciervos de los pantanos.
+				</p>
+				<a class="boton" href={ruta('/recorridos/antes-del-ibera')}>Preparar la visita</a>
+			</div>
+			<div class="fauna">
+				<Foto id="ciervo" sizes="(max-width: 860px) 50vw, 300px" posicion="70% 50%" />
+				<Foto id="carpincho" sizes="(max-width: 860px) 50vw, 300px" posicion="85% 50%" />
+			</div>
+		</div>
+	</section>
+
+	<section class="franja">
+		<h2>Recorridos para hacer sin apuro</h2>
+		<ul class="recorridos">
+			{recorridos.map(({ id, data }) => (
+				<li>
+					<a href={ruta(`/recorridos/${id}`)}>
+						<Foto id={data.foto} alt="" sizes="(max-width: 860px) 100vw, 33vw" />
+						<span class="rotulo">
+							<strong>{data.titulo}</strong>
+							{data.paradas.length} paradas · {data.modo === 'walking' ? 'a pie' : 'en auto o en bici'}
+						</span>
+					</a>
+				</li>
+			))}
+		</ul>
+	</section>
+
+	<div class="franja arena" id="explorar">
+	<h2>Todo el pueblo en un mapa</h2>
+	<p class="bajada">
+		Elegí qué buscás. Con el corazón guardás cada lugar en <a href={ruta('/mi-viaje')}>tu viaje</a>.
+	</p>
 	<section class="explorador">
 		{/* Un botón por categoría, generado desde CATEGORIAS. data-categoria
 			es el "gancho" que usa el script de abajo para saber a qué
@@ -83,6 +163,7 @@ const datosLugares = JSON.stringify(porCategoria).replace(/</g, '\\u003c');
 			</div>
 		</div>
 	</section>
+	</div>
 </Layout>
 
 {/* No es JavaScript ejecutable: es solo un contenedor de datos. Acá vuelca
@@ -94,18 +175,7 @@ const datosLugares = JSON.stringify(porCategoria).replace(/</g, '\\u003c');
 	corre en el navegador de cada visitante, para armar y manejar el mapa. */}
 <script>
 	import L from 'leaflet';
-	// ?url le pide a Vite que devuelva la ruta final del archivo como texto
-	// plano. Sin el sufijo, Astro importa la imagen como un objeto con
-	// metadata (ancho/alto/etc.) en vez de un string usable como URL.
-	import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png?url';
-	import iconUrl from 'leaflet/dist/images/marker-icon.png?url';
-	import shadowUrl from 'leaflet/dist/images/marker-shadow.png?url';
-
-	// Leaflet's Icon.Default siempre antepone una ruta auto-detectada a
-	// options.iconUrl, incluso si ya es una URL completa. Hay que borrar ese
-	// método para que use las URLs que le pasamos tal cual.
-	delete L.Icon.Default.prototype._getIconUrl;
-	L.Icon.Default.mergeOptions({ iconRetinaUrl, iconUrl, shadowUrl });
+	import { CATEGORIAS } from '../lib/categorias';
 
 	// "Descongela" el JSON que dejó el server en el <script type="application/json">
 	// de arriba, de vuelta a un objeto JS normal: { museo: [...], gastronomia: [...], ... }
@@ -132,7 +202,7 @@ const datosLugares = JSON.stringify(porCategoria).replace(/</g, '\\u003c');
 
 	// Crea el mapa dentro del <div id="mapa">, centrado en el pueblo, con
 	// zoom inicial 16 (bastante cercano, pensado para un pueblo chico).
-	const mapa = L.map('mapa').setView([-28.3916, -57.8845], 16);
+	const mapa = L.map('mapa', { scrollWheelZoom: false }).setView([-28.3916, -57.8845], 16);
 
 	// Capa base de mosaicos (las imágenes del mapa en sí), servida gratis por
 	// OpenStreetMap. La atribución es obligatoria por su licencia.
@@ -142,16 +212,31 @@ const datosLugares = JSON.stringify(porCategoria).replace(/</g, '\\u003c');
 		maxZoom: 19,
 	}).addTo(mapa);
 
-	// Por cada categoría, arma un "layerGroup": un grupo de marcadores de
+	// Por cada categoría, arma un "featureGroup": un grupo de marcadores de
 	// Leaflet que se puede agregar o sacar del mapa de una sola vez. Así,
 	// cambiar de filtro es simplemente sacar el grupo viejo y poner el nuevo,
 	// sin recrear marcadores cada vez.
+	// Marcador propio: un círculo del color de la categoría con su ícono.
+	const icono = (categoria) => {
+		const { color, icono } = CATEGORIAS.find((cat) => cat.id === categoria);
+		return L.divIcon({
+			className: 'pin-categoria',
+			html: `<span style="background:${color}">${icono}</span>`,
+			iconSize: [38, 38],
+			popupAnchor: [0, -16],
+		});
+	};
+
 	const capasPorCategoria = Object.fromEntries(
 		Object.entries(datosPorCategoria).map(([categoria, lugares]) => [
 			categoria,
-			L.layerGroup(
+			L.featureGroup(
 				lugares.map((lugar) =>
-					L.marker([lugar.data.lat, lugar.data.lng]).bindPopup(popupLugar(lugar))
+					L.marker([lugar.data.lat, lugar.data.lng], {
+						icon: icono(categoria),
+						title: lugar.data.nombre,
+						alt: lugar.data.nombre,
+					}).bindPopup(popupLugar(lugar))
 				)
 			),
 		])
@@ -161,6 +246,13 @@ const datosLugares = JSON.stringify(porCategoria).replace(/</g, '\\u003c');
 	// primer botón, que arranca con aria-pressed="true" en el HTML de arriba).
 	let categoriaActiva = 'museo';
 	capasPorCategoria[categoriaActiva]?.addTo(mapa);
+
+	// Acomoda el mapa para que entren todos los marcadores de la categoría.
+	const encuadrar = (categoria) => {
+		const limites = capasPorCategoria[categoria]?.getBounds();
+		if (limites?.isValid()) mapa.fitBounds(limites, { padding: [35, 35], maxZoom: 17 });
+	};
+	encuadrar(categoriaActiva);
 
 	const botones = document.querySelectorAll('.filtro');
 	const listas = document.querySelectorAll('.lugares');
@@ -177,6 +269,7 @@ const datosLugares = JSON.stringify(porCategoria).replace(/</g, '\\u003c');
 			capasPorCategoria[categoriaActiva]?.remove();
 			capasPorCategoria[categoria]?.addTo(mapa);
 			categoriaActiva = categoria;
+			encuadrar(categoria);
 
 			botones.forEach((b) =>
 				b.setAttribute('aria-pressed', b === boton ? 'true' : 'false')
@@ -189,6 +282,17 @@ const datosLugares = JSON.stringify(porCategoria).replace(/</g, '\\u003c');
 </script>
 
 <style is:global>
+	.pin-categoria span {
+		display: grid;
+		place-items: center;
+		width: 38px;
+		height: 38px;
+		font-size: 18px;
+		border: 3px solid white;
+		border-radius: 50%;
+		box-shadow: 0 3px 8px rgb(0 0 0 / 0.35);
+	}
+
 	.popup-lugar {
 		display: flex;
 		flex-direction: column;
@@ -198,9 +302,279 @@ const datosLugares = JSON.stringify(porCategoria).replace(/</g, '\\u003c');
 </style>
 
 <style>
+	h2 {
+		margin: 0 0 1.5rem;
+		font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+		color: var(--verde-oscuro);
+	}
+
+	.portada {
+		position: relative;
+		height: min(88svh, 860px);
+		min-height: 520px;
+		color: white;
+		background: #2c3a48;
+	}
+
+	.portada-texto {
+		position: absolute;
+		inset: auto 0 0;
+		padding: 7rem var(--margen) 3rem;
+		background: linear-gradient(transparent, rgb(12 20 30 / 0.8));
+	}
+
+	.portada h1 {
+		max-width: 13ch;
+		margin: 0 0 0.75rem;
+		font-size: clamp(2.7rem, 8vw, 5.6rem);
+		line-height: 1;
+		color: inherit;
+	}
+
+	.portada p {
+		max-width: 34ch;
+		margin: 0 0 1.5rem;
+		font-size: clamp(1.1rem, 2vw, 1.35rem);
+	}
+
+	.acciones {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.boton {
+		display: inline-block;
+		padding: 0.75rem 1.4rem;
+		background: var(--ocre);
+		color: #2b1d05;
+		font-weight: 600;
+		text-decoration: none;
+		border: 2px solid var(--ocre);
+		border-radius: 2rem;
+	}
+
+	.boton:hover {
+		background: #efb347;
+		border-color: #efb347;
+	}
+
+	.boton.claro {
+		background: transparent;
+		color: white;
+		border-color: white;
+	}
+
+	.boton.claro:hover {
+		background: white;
+		color: var(--verde-oscuro);
+	}
+
+	.categorias {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 4px;
+		margin-top: 4px;
+	}
+
+	.categorias a,
+	.recorridos a {
+		position: relative;
+		display: block;
+		overflow: hidden;
+		color: white;
+		background: var(--verde-oscuro);
+	}
+
+	.categorias a {
+		aspect-ratio: 4 / 5;
+		max-height: 420px;
+		width: 100%;
+	}
+
+	.rotulo {
+		position: absolute;
+		inset: auto 0 0;
+		padding: 4rem 1.25rem 1.1rem;
+		background: linear-gradient(transparent, rgb(12 20 20 / 0.85));
+	}
+
+	.rotulo strong {
+		display: block;
+		font-family: var(--titulos);
+		font-weight: 400;
+		font-size: clamp(1.2rem, 2.2vw, 1.7rem);
+		line-height: 1.15;
+	}
+
+	.categorias a :global(img),
+	.recorridos a :global(img),
+	.marco :global(img) {
+		transition: transform 0.5s ease;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.categorias a:hover :global(img),
+		.recorridos a:hover :global(img),
+		.imperdibles a:hover :global(img) {
+			transform: scale(1.04);
+		}
+	}
+
+	.franja {
+		padding: 4.5rem var(--margen);
+	}
+
+	.arena {
+		background: var(--arena);
+	}
+
+	.bajada {
+		margin: -0.75rem 0 0;
+	}
+
+	/* Uno grande a la izquierda y dos apilados a la derecha. */
+	.imperdibles {
+		display: grid;
+		grid-template-columns: 1.55fr 1fr;
+		gap: 2rem;
+	}
+
+	.imperdibles a {
+		display: flex;
+		flex-direction: column;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.imperdibles a:first-child {
+		grid-row: span 2;
+	}
+
+	.marco {
+		flex: 1;
+		min-height: 220px;
+		overflow: hidden;
+		border-radius: 0.6rem;
+		/* La foto no estira la grilla: solo llena el lugar que hay. */
+		contain: size;
+	}
+
+	.imperdibles a:first-child .marco {
+		min-height: 420px;
+	}
+
+	.imperdibles h3 {
+		margin: 0.9rem 0 0.25rem;
+		font-size: 1.35rem;
+		color: var(--verde-oscuro);
+	}
+
+	.imperdibles a:hover h3 {
+		text-decoration: underline;
+	}
+
+	.imperdibles p {
+		margin: 0;
+		font-size: 0.95rem;
+		color: var(--gris);
+	}
+
+	.ibera {
+		position: relative;
+		color: white;
+		background: #2a2430;
+	}
+
+	.ibera > :global(img) {
+		position: absolute;
+		inset: 0;
+	}
+
+	.ibera-cuerpo {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		align-items: center;
+		gap: 3rem;
+		padding: 5.5rem var(--margen);
+		background: linear-gradient(90deg, rgb(24 16 24 / 0.86) 35%, rgb(24 16 24 / 0.25));
+	}
+
+	.ibera h2 {
+		color: inherit;
+		font-size: clamp(2.2rem, 5vw, 3.6rem);
+	}
+
+	.ibera p {
+		max-width: 46ch;
+		margin: 0 0 1.75rem;
+		font-size: 1.15rem;
+	}
+
+	.fauna {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
+	}
+
+	.fauna :global(img) {
+		aspect-ratio: 3 / 4;
+		height: auto;
+		border: 5px solid white;
+		border-radius: 0.3rem;
+	}
+
+	.fauna :global(img:last-child) {
+		margin-top: 2.5rem;
+	}
+
+	.recorridos {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1.25rem;
+	}
+
+	.recorridos a {
+		aspect-ratio: 4 / 3;
+		border-radius: 0.6rem;
+	}
+
+	@media (max-width: 860px) {
+		.categorias {
+			grid-template-columns: 1fr 1fr;
+		}
+
+		.categorias a {
+			aspect-ratio: 1;
+		}
+
+		.franja {
+			padding-block: 3rem;
+		}
+
+		.imperdibles,
+		.recorridos,
+		.ibera-cuerpo {
+			grid-template-columns: 1fr;
+		}
+
+		.imperdibles a:first-child .marco {
+			min-height: 280px;
+		}
+
+		.ibera-cuerpo {
+			padding-block: 3.5rem;
+			background: rgb(24 16 24 / 0.68);
+		}
+	}
+
 	.explorador {
 		display: grid;
-		grid-template-columns: 180px 1fr;
+		grid-template-columns: 200px 1fr;
 		gap: 1.5rem;
 		margin-top: 1.5rem;
 	}
@@ -216,11 +590,12 @@ const datosLugares = JSON.stringify(porCategoria).replace(/</g, '\\u003c');
 		align-items: center;
 		gap: 0.5rem;
 		padding: 0.6rem 0.8rem;
-		border: 1px solid var(--verde);
+		border: 1px solid #d8cfba;
 		background: white;
 		color: var(--verde-oscuro);
-		border-radius: 0.4rem;
-		font-size: 0.95rem;
+		border-radius: 2rem;
+		font: inherit;
+		font-weight: 600;
 		text-align: left;
 		cursor: pointer;
 	}
@@ -238,8 +613,9 @@ const datosLugares = JSON.stringify(porCategoria).replace(/</g, '\\u003c');
 	}
 
 	#mapa {
-		height: 420px;
-		border-radius: 0.5rem;
+		height: 480px;
+		border-radius: 0.6rem;
+		isolation: isolate;
 		overflow: hidden;
 	}
 

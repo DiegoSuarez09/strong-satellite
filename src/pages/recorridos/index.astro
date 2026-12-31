@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
+import Foto from '../../components/Foto.astro';
 import { ruta } from '../../lib/rutas';
 
 const recorridos = (await getCollection('recorridos')).sort(
@@ -12,6 +13,7 @@ const recorridos = (await getCollection('recorridos')).sort(
 	title="Recorridos"
 	description="Recorridos sugeridos por Concepción del Yaguareté Corá: centro histórico a pie, una tarde con chicos y qué ver antes de entrar al Iberá."
 >
+	<div class="contenido">
 	<h1>Recorridos sugeridos</h1>
 	<p>Paseos cortos para aprovechar el pueblo, con las paradas en orden y su mapa.</p>
 
@@ -19,6 +21,7 @@ const recorridos = (await getCollection('recorridos')).sort(
 		{recorridos.map(({ id, data }) => (
 			<li>
 				<a href={ruta(`/recorridos/${id}`)}>
+					<div class="foto"><Foto id={data.foto} alt="" sizes="(max-width: 640px) 100vw, 380px" /></div>
 					<h2>{data.titulo}</h2>
 					<p>{data.resumen}</p>
 					<p class="meta">
@@ -28,6 +31,7 @@ const recorridos = (await getCollection('recorridos')).sort(
 			</li>
 		))}
 	</ul>
+	</div>
 </Layout>
 
 <style>
@@ -36,28 +40,31 @@ const recorridos = (await getCollection('recorridos')).sort(
 		margin: 1.5rem 0 0;
 		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-		gap: 1.25rem;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+		gap: 2rem;
 	}
 
 	.recorridos a {
 		display: block;
 		height: 100%;
-		padding: 1.25rem;
-		background: white;
-		border: 1px solid #e4ddcc;
-		border-radius: 0.5rem;
 		color: inherit;
 		text-decoration: none;
 	}
 
-	.recorridos a:hover {
-		border-color: var(--verde);
+	.foto {
+		aspect-ratio: 4 / 3;
+		margin-bottom: 1rem;
+		overflow: hidden;
+		border-radius: 0.6rem;
+	}
+
+	.recorridos a:hover h2 {
+		text-decoration: underline;
 	}
 
 	h2 {
 		margin: 0 0 0.4rem;
-		font-size: 1.2rem;
+		font-size: 1.5rem;
 		color: var(--verde-oscuro);
 	}
 

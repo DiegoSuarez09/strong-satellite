@@ -8,6 +8,6 @@ resenas: 26
 lat: -28.3930247
 lng: -57.887665
 direccion: "Dr. Vernengo entre 8 de Diciembre y Bartolomé Mitre, Concepción, Corrientes"
-foto: "https://lh3.googleusercontent.com/gps-cs-s/AHRPTWlr4M55IDMdnak_J6Vpxxl20N8R4DyANac-dvijNFtI2YsROh4IPZHqW1VXhKG9gamDyr4xuR-ZNs3qUjyuxNGYcCexYpGi9ovpeR0hBHx8h2cCsbO0AKh8-rhjCcpNQhxGEqK8pA=w408-h306-k-no"
+foto: "parroquia"
 fuente: "https://www.google.com/maps/search/Parroquia+Inmaculada+Concepci%C3%B3n+del+Yaguaret%C3%A9+Cor%C3%A1+Corrientes"
 ---

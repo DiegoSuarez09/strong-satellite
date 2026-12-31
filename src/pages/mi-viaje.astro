@@ -17,6 +17,7 @@ const datos = JSON.stringify(
 ---
 
 <Layout title="Mi viaje" description="Armá tu lista de lugares para visitar en Concepción del Yaguareté Corá y compartila.">
+	<div class="contenido">
 	<h1 id="titulo" tabindex="-1">Mi viaje</h1>
 	<noscript><p>Para guardar lugares hace falta tener JavaScript activado.</p></noscript>
 
@@ -52,6 +53,7 @@ const datos = JSON.stringify(
 	<template id="tarjetas">
 		{lugares.map((lugar) => <TarjetaLugar lugar={lugar} />)}
 	</template>
+	</div>
 </Layout>
 
 <script type="application/json" id="datos-viaje" set:html={datos} />
@@ -201,7 +203,7 @@ const datos = JSON.stringify(
 		margin: 0;
 		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
 		gap: 1.25rem;
 	}
 

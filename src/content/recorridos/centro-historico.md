@@ -1,6 +1,7 @@
 ---
 titulo: "Centro histórico a pie"
 resumen: "La plaza central, la parroquia y tres museos, a pocas cuadras unos de otros."
+foto: "fader"
 modo: "walking"
 orden: 1
 consejo: "De miércoles a sábado abren los tres museos. Todos cierran al mediodía, así que conviene arrancar a la mañana temprano o después de la siesta. Confirmá los horarios en la Oficina de Informes, porque pueden cambiar."

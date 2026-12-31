@@ -1,6 +1,7 @@
 ---
 titulo: "Una tarde con chicos"
 resumen: "Muñecas, juegos en la plaza y un helado para terminar."
+foto: "pilarcita"
 modo: "walking"
 orden: 2
 consejo: "La Pilarcita abre a la tarde de martes a domingo, desde las 16 h. Los lunes está cerrado."

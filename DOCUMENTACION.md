@@ -193,6 +193,7 @@ opcionales, o si esos casos puntuales llevan un valor "sin calificar".
 - Verde `#1e6b52` / verde oscuro `#134736` (naturaleza correntina).
 - Arena `#f4efe4` (fondo). Tierra `#8a5a2b` (acentos).
 - Texto `#2a2a26`, gris `#6b6b63`.
+- Ocre `#e0a02f` (botones), tomado de la fachada de la parroquia.
 - Tono cálido y local, no corporativo genérico.
 - Idioma español (Argentina), voseo en la UI.
 
@@ -349,6 +350,20 @@ horarios de forma clara y considerar un aviso general para los visitantes.
       da otros horarios para los museos (martes y domingo de 16 a 18; miércoles
       a sábado de 9 a 11 y de 16 a 18) y para el Centro de Interpretación (15 a
       18, lunes cerrado). No se cambiaron las fichas.
+
+17. **Rediseño visual** (2026-12-31), mirando
+    [Visit Argentina](https://www.argentina.travel/es) (portada a pantalla
+    completa), [Visit Napa Valley](https://www.visitnapavalley.com/) (mosaico de
+    fotos) y la [página provincial de Concepción](https://corrientes.tur.ar/destinos/concepcion-del-yaguarete-cora/).
+    - **Las fotos de Google vencieron:** las 35 URLs de `googleusercontent.com`
+      daban error 403 (el riesgo anotado en el punto 9). Se sacaron de los `.md`
+      y se reemplazaron por 14 fotos libres de Wikimedia Commons, listadas en
+      `src/lib/fotos.ts` con autor y licencia. La página `/creditos` se arma sola
+      con esa lista; la licencia obliga a mostrarla.
+    - El campo `foto` de cada `.md` ahora es una clave de esa lista. Los lugares
+      sin foto muestran un dibujo (`Ilustracion.astro`) según su categoría.
+    - Títulos en Young Serif y textos en Figtree, servidas desde el propio sitio.
+    - Marcadores del mapa con color e ícono por categoría.
 
 ### Comandos aprendidos
 

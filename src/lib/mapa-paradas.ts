@@ -37,10 +37,10 @@ export function crearMapaParadas(contenedor: HTMLElement, conLinea = false) {
 			popup.textContent = parada.nombre;
 			L.marker(puntos[i], {
 				title: parada.nombre,
-				alt: `${i + 1}. ${parada.nombre}`,
+				alt: paradas.length > 1 ? `${i + 1}. ${parada.nombre}` : parada.nombre,
 				icon: L.divIcon({
 					className: 'pin-numerado',
-					html: String(i + 1),
+					html: paradas.length > 1 ? String(i + 1) : '',
 					iconSize: [30, 30],
 				}),
 			})

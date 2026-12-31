@@ -4,6 +4,9 @@ import { getCollection } from 'astro:content';
 import { etiquetaCategoria, iconoCategoria } from '../../lib/categorias';
 import { ruta } from '../../lib/rutas';
 import { distanciaMetros, formatearDistancia } from '../../lib/geo';
+import Foto from '../../components/Foto.astro';
+import Ilustracion from '../../components/Ilustracion.astro';
+import { FOTOS } from '../../lib/fotos';
 import BotonGuardar from '../../components/BotonGuardar.astro';
 
 // Genera una página de detalle por cada lugar de la colección, con URL
@@ -62,16 +65,19 @@ const cercanos = ['museo', 'gastronomia', 'alojamiento']
 	{/* Vuelve a la página de la categoría propia de este lugar (ej: /museo,
 		/gastronomia), no a una ruta fija — así funciona sin importar de qué
 		categoría sea el lugar que se está viendo. */}
+	<div class="contenido">
 	<a class="volver" href={ruta(`/${categoria}`)}>← Volver a {etiquetaCategoria(categoria)}</a>
 
 	<article class="detalle">
 		{foto ? (
-			<div class="portada portada-foto">
-				<img src={foto} alt={nombre} loading="eager" />
-				<span class="creditos-foto">Foto: Google</span>
+			<div class="portada">
+				<Foto id={foto} sizes="(max-width: 860px) 100vw, 60vw" prioridad />
+				<a class="creditos-foto" href={ruta('/creditos')}>
+					Foto: {FOTOS[foto].autor}, {FOTOS[foto].licencia}
+				</a>
 			</div>
 		) : (
-			<div class="portada" aria-hidden="true">{iconoCategoria(categoria)}</div>
+			<div class="portada"><Ilustracion categoria={categoria} semilla={lugar.id} /></div>
 		)}
 
 		<div class="cuerpo">
@@ -115,6 +121,11 @@ const cercanos = ['museo', 'gastronomia', 'alojamiento']
 				</p>
 			)}
 		</div>
+		<div
+			id="mapa-lugar"
+			class="no-imprimir"
+			data-lugar={JSON.stringify({ nombre, lat, lng })}
+		></div>
 	</article>
 
 	<section class="cerca">
@@ -130,7 +141,15 @@ const cercanos = ['museo', 'gastronomia', 'alojamiento']
 		</ul>
 		<p class="aclaracion">Distancias en línea recta.</p>
 	</section>
+	</div>
 </Layout>
+
+<script>
+	import { crearMapaParadas } from '../../lib/mapa-paradas';
+
+	const contenedor = document.getElementById('mapa-lugar')!;
+	crearMapaParadas(contenedor)([JSON.parse(contenedor.dataset.lugar!)]);
+</script>
 
 <style>
 	.volver {
@@ -140,31 +159,38 @@ const cercanos = ['museo', 'gastronomia', 'alojamiento']
 	}
 
 	.detalle {
-		background: white;
-		border: 1px solid #e4ddcc;
-		border-radius: 0.5rem;
-		overflow: hidden;
-		max-width: 40rem;
+		display: grid;
+		grid-template-columns: 1.4fr 1fr;
+		gap: 1.25rem 2.5rem;
 	}
 
+	/* Foto y mapa a la izquierda, datos a la derecha. En el celular todo va
+	   en una columna: foto, datos, mapa. */
 	.portada {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		height: 220px;
-		font-size: 3.5rem;
-		background: linear-gradient(135deg, var(--verde), var(--verde-oscuro));
 		position: relative;
+		height: 440px;
+		overflow: hidden;
+		border-radius: 0.6rem;
 	}
 
-	.portada-foto {
-		padding: 0;
+	#mapa-lugar {
+		height: 280px;
+		border-radius: 0.6rem;
+		isolation: isolate;
 	}
 
-	.portada-foto img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
+	.cuerpo {
+		grid-row: span 2;
+	}
+
+	@media (max-width: 860px) {
+		.detalle {
+			grid-template-columns: 1fr;
+		}
+
+		.portada {
+			height: 280px;
+		}
 	}
 
 	.creditos-foto {
@@ -178,21 +204,15 @@ const cercanos = ['museo', 'gastronomia', 'alojamiento']
 		border-radius: 0.25rem;
 	}
 
-	.cuerpo {
-		padding: 1.5rem;
-	}
-
 	.categoria {
 		margin: 0 0 0.25rem;
 		color: var(--tierra);
-		text-transform: uppercase;
-		font-size: 0.8rem;
-		letter-spacing: 0.05em;
+		font-weight: 600;
 	}
 
 	.detalle h1 {
-		margin: 0 0 0.75rem;
-		color: var(--verde-oscuro);
+		margin: 0 0 0.9rem;
+		font-size: clamp(1.9rem, 3.4vw, 2.7rem);
 	}
 
 	.descripcion {

@@ -3,11 +3,13 @@
 // listas separadas que no se validan entre sí automáticamente.
 // Este array maneja el orden y el contenido de: los botones de filtro de la
 // home, las páginas /[categoria] y los íconos usados en tarjetas/mapa/detalle.
+// `color` pinta los marcadores del mapa y `foto` (clave de fotos.ts) es la
+// imagen que representa a la categoría.
 export const CATEGORIAS = [
-	{ id: 'museo', label: 'Museos', icono: '🏛️' },
-	{ id: 'gastronomia', label: 'Gastronomía', icono: '🍽️' },
-	{ id: 'alojamiento', label: 'Alojamientos', icono: '🛏️' },
-	{ id: 'punto_interes', label: 'Puntos de interés', icono: '🗺️' },
+	{ id: 'museo', label: 'Museos', icono: '🏛️', color: '#a3472c', foto: 'retablo' },
+	{ id: 'gastronomia', label: 'Gastronomía', icono: '🍽️', color: '#b8660b', foto: 'chipa' },
+	{ id: 'alojamiento', label: 'Alojamientos', icono: '🛏️', color: '#2f5f8a', foto: 'alondra' },
+	{ id: 'punto_interes', label: 'Puntos de interés', icono: '🗺️', color: '#1e6b52', foto: 'calle' },
 ] as const;
 
 // Tipo derivado del array de arriba: 'museo' | 'gastronomia' | 'alojamiento' | 'punto_interes'.

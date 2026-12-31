@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import { CATEGORIAS, etiquetaCategoria } from '../lib/categorias';
+import Foto from '../components/Foto.astro';
 import TarjetaLugar from '../components/TarjetaLugar.astro';
 
 // getStaticPaths le dice a Astro qué páginas generar a partir de este único
@@ -26,15 +27,23 @@ const todos = await getCollection('museos');
 const lugares = todos.filter((lugar) => lugar.data.categoria === categoria);
 
 const etiqueta = etiquetaCategoria(categoria!);
+const { foto } = CATEGORIAS.find((cat) => cat.id === categoria)!;
 ---
 
 <Layout
 	title={etiqueta}
 	description={`${etiqueta} de Concepción del Yaguareté Corá, Corrientes.`}
+	sobreFoto
 >
-	<h1>{etiqueta}</h1>
-	<p>{lugares.length} lugares para visitar en el pueblo.</p>
+	<div class="cabecera">
+		<Foto id={foto} alt="" sizes="100vw" prioridad />
+		<div class="cabecera-texto">
+			<h1>{etiqueta}</h1>
+			<p>{lugares.length} lugares en el pueblo.</p>
+		</div>
+	</div>
 
+	<div class="contenido">
 	<ul class="lugares">
 		{lugares.length === 0 ? (
 			<li class="vacio">Todavía no hay lugares cargados en esta categoría.</li>
@@ -42,15 +51,40 @@ const etiqueta = etiquetaCategoria(categoria!);
 			lugares.map((lugar) => <TarjetaLugar lugar={lugar} />)
 		)}
 	</ul>
+	</div>
 </Layout>
 
 <style>
+	.cabecera {
+		position: relative;
+		height: 46svh;
+		min-height: 320px;
+		color: white;
+		background: var(--verde-oscuro);
+	}
+
+	.cabecera-texto {
+		position: absolute;
+		inset: auto 0 0;
+		padding: 5rem var(--margen) 1.75rem;
+		background: linear-gradient(transparent, rgb(12 20 20 / 0.85));
+	}
+
+	.cabecera h1 {
+		margin: 0 0 0.4rem;
+		color: inherit;
+	}
+
+	.cabecera p {
+		margin: 0;
+	}
+
 	.lugares {
 		list-style: none;
-		margin: 1.5rem 0 0;
+		margin: 0;
 		padding: 0;
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
 		gap: 1.25rem;
 	}
 

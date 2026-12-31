@@ -8,6 +8,5 @@ resenas: 147
 lat: -28.390375
 lng: -57.8771609
 entrada: "Consultar en el lugar"
-foto: "https://lh3.googleusercontent.com/place-photos/AG9NLjDei-sOt-EFFYfz3Px2XBuoCAXucCpHibScpL5SvnbRmYNFw9f4NcJdlsUQG1BhZQaa6czbtpZpjUWakCIIjHbp2qM80Z9SHLY-l7fFD5IhikpxYs12NgZFGKPI8k_W8K8kM5_gms1KFEzgkg=s800-w800-h600"
 fuente: "https://culturacorrientes.com/museo-de-campo-en-concepcion-del-yaguarete-cora/"
 ---

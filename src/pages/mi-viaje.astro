@@ -1,0 +1,215 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import { ruta } from '../lib/rutas';
+import TarjetaLugar from '../components/TarjetaLugar.astro';
+
+// Al generar el sitio no se sabe qué guardó cada visitante. Por eso la página
+// trae las tarjetas de TODOS los lugares dentro de un <template> (que el
+// navegador no muestra ni le descarga las fotos), y el script de abajo saca
+// de ahí solo las guardadas.
+const lugares = await getCollection('museos');
+const datos = JSON.stringify(
+	Object.fromEntries(
+		lugares.map(({ id, data: { nombre, lat, lng } }) => [id, { nombre, lat, lng }])
+	)
+).replace(/</g, '\\u003c');
+---
+
+<Layout title="Mi viaje" description="Armá tu lista de lugares para visitar en Concepción del Yaguareté Corá y compartila.">
+	<div class="contenido">
+	<h1 id="titulo" tabindex="-1">Mi viaje</h1>
+	<noscript><p>Para guardar lugares hace falta tener JavaScript activado.</p></noscript>
+
+	<div id="vacio" hidden>
+		<p>
+			Todavía no guardaste ningún lugar. Tocá el corazón de los que te interesen y van a
+			aparecer acá, con su mapa.
+		</p>
+		<p>
+			<a href={ruta('/')}>Explorar lugares</a> o <a href={ruta('/recorridos')}>ver recorridos sugeridos</a>.
+		</p>
+	</div>
+
+	<div id="viaje" hidden>
+		<div id="aviso-compartido" class="aviso no-imprimir" hidden>
+			<p>Te compartieron esta lista. Tu propio viaje no cambió.</p>
+			<button type="button" id="sumar" class="boton">Sumar estos lugares a mi viaje</button>
+		</div>
+		<p id="resumen" role="status"></p>
+		<div class="acciones no-imprimir">
+			<a id="whatsapp" class="boton" target="_blank" rel="noopener noreferrer">Compartir por WhatsApp</a>
+			<button type="button" id="copiar" class="boton secundario">Copiar link</button>
+			<button type="button" id="imprimir" class="boton secundario">Imprimir o guardar PDF</button>
+			<a id="ruta" class="boton secundario" target="_blank" rel="noopener noreferrer">Ruta en Google Maps</a>
+		</div>
+		<div id="mapa-viaje" class="no-imprimir"></div>
+		<ul id="lista" class="lugares"></ul>
+		<p id="nota-guardado" class="nota no-imprimir">
+			La lista queda guardada en este navegador. Para verla en otro dispositivo, mandate el link.
+		</p>
+	</div>
+
+	<template id="tarjetas">
+		{lugares.map((lugar) => <TarjetaLugar lugar={lugar} />)}
+	</template>
+	</div>
+</Layout>
+
+<script type="application/json" id="datos-viaje" set:html={datos} />
+
+<script>
+	import { crearMapaParadas, type Parada } from '../lib/mapa-paradas';
+	import { MAX_PUNTOS_RUTA, urlRuta } from '../lib/geo';
+	import { guardarViaje, leerViaje } from '../lib/mi-viaje';
+
+	const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+	const datos = new Map<string, Parada>(
+		Object.entries(JSON.parse(el('datos-viaje').textContent!))
+	);
+	// Descarta ids que no existan (un link viejo, o alguien que lo editó a mano).
+	const validos = (ids: string[]) => [...new Set(ids)].filter((id) => datos.has(id));
+
+	const tarjetas = new Map<string, HTMLElement>();
+	el<HTMLTemplateElement>('tarjetas')
+		.content.querySelectorAll<HTMLElement>('[data-lugar]')
+		.forEach((tarjeta) => tarjetas.set(tarjeta.dataset.lugar!, tarjeta));
+
+	// Un link compartido trae los lugares en la URL: /mi-viaje/?lugares=a,b,c
+	const enUrl = validos((new URLSearchParams(location.search).get('lugares') ?? '').split(','));
+	const esCompartido = enUrl.length > 0;
+	const paginaPropia = location.origin + location.pathname.replace(/\/?$/, '/');
+
+	let dibujar: ReturnType<typeof crearMapaParadas> | undefined;
+	let mostrados: string | undefined;
+	let link = '';
+
+	function mostrar() {
+		const ids = esCompartido ? enUrl : validos(leerViaje());
+		if (ids.join() === mostrados) return;
+		mostrados = ids.join();
+
+		// Si se quitó una tarjeta con el teclado, el foco estaba en su corazón y
+		// se perdería: pasa al título.
+		const habiaFoco = el('lista').contains(document.activeElement);
+
+		el('vacio').hidden = ids.length > 0;
+		el('viaje').hidden = ids.length === 0;
+		el('lista').replaceChildren(...ids.map((id) => tarjetas.get(id)!));
+		if (habiaFoco && !el('lista').contains(document.activeElement)) el('titulo').focus();
+		if (ids.length === 0) return;
+
+		const paradas = ids.map((id) => datos.get(id)!);
+		el('resumen').textContent =
+			ids.length === 1 ? '1 lugar en la lista.' : `${ids.length} lugares en la lista.`;
+
+		link = `${paginaPropia}?lugares=${ids.join(',')}`;
+		el<HTMLAnchorElement>('whatsapp').href =
+			`https://wa.me/?text=${encodeURIComponent(`Mirá estos lugares de Concepción del Yaguareté Corá: ${link}`)}`;
+
+		const hayRuta = paradas.length >= 2 && paradas.length <= MAX_PUNTOS_RUTA;
+		el('ruta').hidden = !hayRuta;
+		if (hayRuta) el<HTMLAnchorElement>('ruta').href = urlRuta(paradas);
+
+		// El mapa se crea recién cuando hay algo para mostrar: Leaflet no puede
+		// medir un contenedor oculto.
+		dibujar ??= crearMapaParadas(el('mapa-viaje'));
+		dibujar(paradas);
+	}
+
+	el('aviso-compartido').hidden = !esCompartido;
+	el('nota-guardado').hidden = esCompartido;
+	if (esCompartido) el('titulo').textContent = 'Un viaje compartido';
+
+	el('sumar').addEventListener('click', () => {
+		guardarViaje([...leerViaje(), ...enUrl]);
+		location.href = paginaPropia;
+	});
+	el('copiar').addEventListener('click', async () => {
+		try {
+			await navigator.clipboard.writeText(link);
+			el('copiar').textContent = 'Link copiado';
+			setTimeout(() => (el('copiar').textContent = 'Copiar link'), 2000);
+		} catch {
+			// Sin permiso para el portapapeles, al menos deja el link a la vista.
+			el('resumen').textContent = `Copiá este link: ${link}`;
+		}
+	});
+	el('imprimir').addEventListener('click', () => window.print());
+
+	document.addEventListener('viaje:cambio', mostrar);
+	window.addEventListener('storage', mostrar);
+	window.addEventListener('pageshow', mostrar);
+	mostrar();
+	// Las tarjetas recién salieron del <template>: avisa al script de Layout
+	// que pinte sus corazones.
+	document.dispatchEvent(new CustomEvent('viaje:cambio'));
+</script>
+
+<style>
+	h1:focus {
+		outline: none;
+	}
+
+	.acciones {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.boton {
+		display: inline-block;
+		padding: 0.6rem 1rem;
+		border: 1px solid var(--verde);
+		border-radius: 0.4rem;
+		background: var(--verde);
+		color: white;
+		font: inherit;
+		font-size: 0.95rem;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	.secundario {
+		background: white;
+		color: var(--verde-oscuro);
+	}
+
+	[hidden] {
+		display: none;
+	}
+
+	.aviso {
+		padding: 1rem;
+		background: white;
+		border: 1px solid #e4ddcc;
+		border-radius: 0.5rem;
+	}
+
+	.aviso p {
+		margin: 0 0 0.75rem;
+	}
+
+	#mapa-viaje {
+		height: 360px;
+		margin: 1.25rem 0;
+		border-radius: 0.5rem;
+		isolation: isolate;
+	}
+
+	.lugares {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+		gap: 1.25rem;
+	}
+
+	.nota {
+		margin-top: 1.5rem;
+		font-size: 0.9rem;
+		color: var(--gris);
+	}
+</style>

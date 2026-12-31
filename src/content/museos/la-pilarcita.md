@@ -8,6 +8,6 @@ resenas: 209
 lat: -28.3915756
 lng: -57.8884901
 entrada: "Libre y gratuita"
-foto: "https://lh3.googleusercontent.com/place-photos/AG9NLjBYwfESKJS6rw5ulvyndrsv4XuP3JTGVkiu1vz-7I84W5rS5_A3L1FcvZ99gBWrI0cJNrN-jrmkKl0FsWeTmmWgddSrNp-DxZXKpJwQVdnJ2wuJ_HeS8SpDJP8cpkGGLxbj45QpxHeQIzxhAg=s800-w800-h600"
+foto: "pilarcita"
 fuente: "https://museosdecorrientes.org/novedades-patrimonio/museo-la-pilarcita/"
 ---

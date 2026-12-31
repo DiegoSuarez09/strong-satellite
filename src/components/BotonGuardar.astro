@@ -1,0 +1,66 @@
+---
+// Corazón para guardar un lugar en "Mi viaje". Solo es el botón: la lógica
+// está en el script de Layout.astro, uno solo para todos los corazones.
+// Arranca con `hidden` porque sin JavaScript no serviría para nada.
+interface Props {
+	id: string;
+	nombre: string;
+	conTexto?: boolean;
+}
+const { id, nombre, conTexto = false } = Astro.props;
+---
+
+<button
+	type="button"
+	class:list={['guardar', { 'con-texto': conTexto }]}
+	data-guardar={id}
+	aria-pressed="false"
+	aria-label={`Guardar ${nombre} en Mi viaje`}
+	hidden
+>
+	<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+		<path
+			d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11.2-8.5 11.2Z"
+		></path>
+	</svg>
+	{conTexto && <span data-texto>Guardar en Mi viaje</span>}
+</button>
+
+<style>
+	.guardar {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		min-width: 44px;
+		height: 44px;
+		padding: 0;
+		border: 1px solid var(--verde);
+		border-radius: 22px;
+		background: white;
+		color: var(--verde-oscuro);
+		font: inherit;
+		font-size: 0.95rem;
+		cursor: pointer;
+	}
+
+	.guardar[hidden] {
+		display: none;
+	}
+
+	.con-texto {
+		padding: 0 1rem;
+		border-radius: 0.4rem;
+	}
+
+	path {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+	}
+
+	.guardar[aria-pressed='true'] path {
+		fill: #b3392f;
+		stroke: #b3392f;
+	}
+</style>

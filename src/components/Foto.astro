@@ -1,0 +1,34 @@
+---
+// Foto que llena su contenedor. `sizes` le dice al navegador cuánto espacio va
+// a ocupar, para que baje la versión más chica que alcance.
+import { FOTOS, srcsetFoto, urlFoto, type FotoId } from '../lib/fotos';
+
+interface Props {
+	id: FotoId;
+	sizes: string;
+	prioridad?: boolean; // true solo para la foto principal, la que se ve al abrir
+	alt?: string; // alt="" cuando es decorativa y el texto de al lado ya lo dice
+	posicion?: string;
+}
+const { id, sizes, prioridad = false, alt = FOTOS[id].alt, posicion } = Astro.props;
+---
+
+<img
+	src={urlFoto(id, 960)}
+	srcset={srcsetFoto(id)}
+	{sizes}
+	{alt}
+	loading={prioridad ? 'eager' : 'lazy'}
+	fetchpriority={prioridad ? 'high' : 'auto'}
+	decoding="async"
+	style={posicion && `object-position: ${posicion}`}
+/>
+
+<style>
+	img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+</style>

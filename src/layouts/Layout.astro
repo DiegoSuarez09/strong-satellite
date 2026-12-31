@@ -1,16 +1,28 @@
 ---
 import { ruta } from '../lib/rutas';
 import { CATEGORIAS } from '../lib/categorias';
+// Tipografías gratuitas servidas desde el propio sitio (no desde Google Fonts).
+import '@fontsource/young-serif/latin.css';
+import '@fontsource/young-serif/latin-ext.css';
+import '@fontsource-variable/figtree/wght.css';
 
 interface Props {
 	title: string;
 	description?: string;
+	sobreFoto?: boolean; // true: el menú va transparente, encima de una foto
 }
 
 const {
 	title,
+	sobreFoto = false,
 	description = 'Guía turística de Concepción del Yaguareté Corá, Corrientes: museos, gastronomía y alojamientos en un mapa interactivo.',
 } = Astro.props;
+
+// Un link por categoría (sale de categorias.ts) más las páginas propias.
+const enlaces = [
+	...CATEGORIAS.map((cat) => ({ href: ruta(`/${cat.id}`), texto: cat.label })),
+	{ href: ruta('/recorridos'), texto: 'Recorridos' },
+];
 ---
 
 <html lang="es">
@@ -23,15 +35,20 @@ const {
 		<title>{title} · Turismo Concepción</title>
 	</head>
 	<body>
-		<header class="site-header">
-			<a class="brand" href={ruta('/')}>Concepción del Yaguareté Corá</a>
-			<nav>
-				<a href={ruta('/')}>Inicio</a>
-				{/* Un link por cada categoría de categorias.ts, apuntando a su
-					página /[categoria] (ver src/pages/[categoria].astro). Si se
-					agrega o saca una categoría ahí, el menú se actualiza solo. */}
-				{CATEGORIAS.map((cat) => <a href={ruta(`/${cat.id}`)}>{cat.label}</a>)}
+		<header class:list={['site-header', { 'sobre-foto': sobreFoto }]}>
+			<a class="brand" href={ruta('/')}>Yaguareté Corá</a>
+			<nav class="menu-ancho" aria-label="Principal">
+				{enlaces.map(({ href, texto }) => <a href={href}>{texto}</a>)}
 			</nav>
+			<a class="mi-viaje" href={ruta('/mi-viaje')}>Mi viaje<span data-contador hidden></span></a>
+			{/* En pantallas chicas el menú se pliega. <details> abre y cierra
+				solo, sin JavaScript. */}
+			<details class="menu-chico">
+				<summary>Menú</summary>
+				<nav aria-label="Principal">
+					{enlaces.map(({ href, texto }) => <a href={href}>{texto}</a>)}
+				</nav>
+			</details>
 		</header>
 
 		<main>
@@ -44,9 +61,41 @@ const {
 
 		<footer class="site-footer">
 			<p>Guía turística comunitaria de Concepción del Yaguareté Corá, Corrientes.</p>
+			<p><a href={ruta('/creditos')}>Créditos de las fotos</a></p>
 		</footer>
 	</body>
 </html>
+
+{/* Maneja todos los corazones de la página y el contador del menú. Usa un
+	solo listener en el documento, en vez de uno por cada botón. */}
+<script>
+	import { alternarLugar, leerViaje } from '../lib/mi-viaje';
+
+	function actualizar() {
+		const ids = leerViaje();
+		document.querySelectorAll<HTMLButtonElement>('[data-guardar]').forEach((boton) => {
+			const guardado = ids.includes(boton.dataset.guardar!);
+			boton.hidden = false;
+			boton.setAttribute('aria-pressed', String(guardado));
+			const texto = boton.querySelector('[data-texto]');
+			if (texto) texto.textContent = guardado ? 'Guardado en Mi viaje' : 'Guardar en Mi viaje';
+		});
+		const contador = document.querySelector<HTMLElement>('[data-contador]')!;
+		contador.hidden = ids.length === 0;
+		contador.textContent = ` (${ids.length})`;
+	}
+
+	document.addEventListener('click', (evento) => {
+		const boton = (evento.target as Element).closest<HTMLElement>('[data-guardar]');
+		if (boton) alternarLugar(boton.dataset.guardar!);
+	});
+	document.addEventListener('viaje:cambio', actualizar);
+	// 'storage' avisa si la lista cambió en otra pestaña; 'pageshow', si se
+	// volvió con el botón Atrás a una página que quedó en memoria.
+	window.addEventListener('storage', actualizar);
+	window.addEventListener('pageshow', actualizar);
+	actualizar();
+</script>
 
 {/* is:global: estas reglas NO llevan el hash de alcance por componente que
 	Astro le pone a los <style> normales. Van acá porque tienen que aplicar a
@@ -58,65 +107,199 @@ const {
 		--verde: #1e6b52;
 		--verde-oscuro: #134736;
 		--arena: #f4efe4;
+		--ocre: #e0a02f; /* el ocre de la fachada de la parroquia */
 		--tierra: #8a5a2b;
 		--texto: #2a2a26;
-		--gris: #6b6b63;
+		--gris: #5f5f57;
+		--titulos: 'Young Serif', Georgia, serif;
+		--ancho: 1160px;
+		--margen: max(1.25rem, calc((100% - var(--ancho)) / 2));
 	}
 
 	* {
 		box-sizing: border-box;
 	}
 
-	body {
-		margin: 0;
-		background: var(--arena);
-		color: var(--texto);
-		font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-		line-height: 1.5;
+	html {
+		scroll-behavior: smooth;
 	}
 
-	main {
-		max-width: 960px;
-		margin: 0 auto;
-		padding: 1.5rem 1rem 3rem;
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+	}
+
+	body {
+		position: relative;
+		margin: 0;
+		background: #fffefb;
+		color: var(--texto);
+		font-family: 'Figtree Variable', system-ui, sans-serif;
+		font-size: 1.05rem;
+		line-height: 1.55;
+	}
+
+	h1,
+	h2,
+	h3 {
+		font-family: var(--titulos);
+		font-weight: 400;
+		line-height: 1.12;
+		text-wrap: balance;
+	}
+
+	h1 {
+		margin: 0 0 1rem;
+		font-size: clamp(2.2rem, 5vw, 3.4rem);
+		color: var(--verde-oscuro);
 	}
 
 	a {
 		color: var(--verde);
 	}
 
+	:focus-visible {
+		outline: 3px solid var(--ocre);
+		outline-offset: 2px;
+	}
+
+	/* Cada página arma sus franjas a todo el ancho; las que son de texto y
+	   fichas usan .contenido para quedar centradas. */
+	.contenido {
+		padding: 2.5rem var(--margen) 4rem;
+	}
+
 	.site-header {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		padding: 1rem;
+		gap: 0.75rem clamp(0.9rem, 3vw, 1.5rem);
+		padding: 0.9rem var(--margen);
 		background: var(--verde-oscuro);
+		color: white;
+	}
+
+	.site-header.sobre-foto {
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: 2;
+		background: linear-gradient(rgb(12 25 32 / 0.65), transparent);
+		padding-bottom: 2rem;
+	}
+
+	.site-header a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.site-header a:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.3em;
 	}
 
 	.site-header .brand {
+		margin-right: auto;
+		font-family: var(--titulos);
+		font-size: clamp(1.05rem, 4.6vw, 1.3rem);
+		white-space: nowrap;
+	}
+
+	.menu-ancho {
+		display: flex;
+		gap: 1.5rem;
+	}
+
+	.site-header .mi-viaje {
+		padding: 0.45rem 1rem;
+		background: var(--ocre);
+		color: #2b1d05;
+		font-weight: 600;
+		border-radius: 2rem;
+		white-space: nowrap;
+	}
+
+	.menu-chico {
+		display: none;
+		position: relative;
+	}
+
+	.menu-chico summary {
+		padding: 0.45rem 0;
+		cursor: pointer;
+		white-space: nowrap;
+		list-style: none;
+	}
+
+	.menu-chico summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.menu-chico summary::after {
+		content: ' ▾';
+	}
+
+	.menu-chico nav {
+		position: absolute;
+		right: 0;
+		z-index: 1000;
+		display: grid;
+		min-width: 13rem;
+		padding: 0.5rem;
+		background: white;
+		color: var(--verde-oscuro);
+		border-radius: 0.6rem;
+		box-shadow: 0 12px 32px rgb(0 0 0 / 0.25);
+	}
+
+	.menu-chico nav a {
+		padding: 0.7rem 0.8rem;
+	}
+
+	@media (max-width: 860px) {
+		.menu-ancho {
+			display: none;
+		}
+
+		.menu-chico {
+			display: block;
+		}
+	}
+
+	/* Marcador con número que usa src/lib/mapa-paradas.ts. Leaflet crea el
+	   elemento desde JS, por eso el estilo tiene que ser global. */
+	.pin-numerado {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: var(--verde-oscuro);
 		color: white;
 		font-weight: 700;
-		text-decoration: none;
+		border: 2px solid white;
+		border-radius: 50%;
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
 	}
 
-	.site-header nav a {
-		color: white;
-		text-decoration: none;
-		margin-left: 1.25rem;
-		opacity: 0.9;
-	}
-
-	.site-header nav a:hover {
-		opacity: 1;
-		text-decoration: underline;
+	@media print {
+		.site-header,
+		.site-footer,
+		[data-guardar],
+		.no-imprimir {
+			display: none !important;
+		}
 	}
 
 	.site-footer {
-		text-align: center;
-		padding: 1.5rem 1rem;
-		color: var(--gris);
-		font-size: 0.9rem;
+		padding: 2rem var(--margen);
+		background: var(--verde-oscuro);
+		color: #dfe9e2;
+		font-size: 0.95rem;
+	}
+
+	.site-footer p {
+		margin: 0.25rem 0;
+	}
+
+	.site-footer a {
+		color: inherit;
 	}
 </style>

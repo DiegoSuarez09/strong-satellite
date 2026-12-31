@@ -1,0 +1,176 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection, getEntry } from 'astro:content';
+import Foto from '../../components/Foto.astro';
+import { ruta } from '../../lib/rutas';
+import { distanciaMetros, formatearDistancia, urlRuta } from '../../lib/geo';
+
+export async function getStaticPaths() {
+	return (await getCollection('recorridos')).map((recorrido) => ({
+		params: { slug: recorrido.id },
+		props: { recorrido },
+	}));
+}
+
+const { titulo, foto, resumen, consejo, modo, paradas: refs } = Astro.props.recorrido.data;
+
+// Cambia cada referencia por el lugar completo. Si un nombre está mal escrito
+// en el .md, el build falla acá con un mensaje claro.
+const paradas = await Promise.all(
+	refs.map(async ({ lugar: ref, nota }) => {
+		const lugar = await getEntry(ref);
+		if (!lugar) throw new Error(`Recorrido "${titulo}": no existe el lugar "${ref.id}"`);
+		return { id: lugar.id, nota, ...lugar.data };
+	})
+);
+
+// Metros desde la parada anterior (la primera no tiene).
+const tramos = paradas.map((p, i) => (i === 0 ? 0 : distanciaMetros(paradas[i - 1], p)));
+const total = tramos.reduce((suma, tramo) => suma + tramo, 0);
+const datosMapa = JSON.stringify(paradas.map(({ nombre, lat, lng }) => ({ nombre, lat, lng })));
+---
+
+<Layout title={titulo} description={resumen} sobreFoto>
+	<div class="cabecera">
+		<Foto id={foto} sizes="100vw" prioridad />
+		<div class="cabecera-texto">
+			<h1>{titulo}</h1>
+			<p>{resumen}</p>
+		</div>
+	</div>
+
+	<div class="contenido">
+	<a class="volver" href={ruta('/recorridos')}>← Volver a Recorridos</a>
+	<p class="meta">
+		{paradas.length} paradas · {formatearDistancia(total)} en línea recta ·{' '}
+		{modo === 'walking' ? 'A pie' : 'En auto o en bici'}
+	</p>
+	<p class="consejo"><strong>Antes de salir:</strong> {consejo}</p>
+
+	<div id="mapa-recorrido" class="no-imprimir" data-paradas={datosMapa}></div>
+	<a class="boton" href={urlRuta(paradas, modo)} target="_blank" rel="noopener noreferrer">
+		Abrir la ruta en Google Maps
+	</a>
+
+	<ol class="paradas">
+		{paradas.map((parada, i) => (
+			<li>
+				<span class="numero" aria-hidden="true">{i + 1}</span>
+				<div>
+					<h2><a href={ruta(`/museos/${parada.id}`)}>{parada.nombre}</a></h2>
+					<p>{parada.nota}</p>
+					<p class="detalle">
+						{parada.horario}
+						{i > 0 && ` A ${formatearDistancia(tramos[i])} de la parada anterior.`}
+					</p>
+				</div>
+			</li>
+		))}
+	</ol>
+	</div>
+</Layout>
+
+<script>
+	import { crearMapaParadas } from '../../lib/mapa-paradas';
+
+	const contenedor = document.getElementById('mapa-recorrido')!;
+	crearMapaParadas(contenedor, true)(JSON.parse(contenedor.dataset.paradas!));
+</script>
+
+<style>
+	.cabecera {
+		position: relative;
+		height: 46svh;
+		min-height: 320px;
+		color: white;
+		background: var(--verde-oscuro);
+	}
+
+	.cabecera-texto {
+		position: absolute;
+		inset: auto 0 0;
+		padding: 5rem var(--margen) 1.75rem;
+		background: linear-gradient(transparent, rgb(12 20 20 / 0.85));
+	}
+
+	.cabecera h1 {
+		margin: 0 0 0.4rem;
+		color: inherit;
+	}
+
+	.cabecera p {
+		margin: 0;
+	}
+
+	.volver {
+		font-size: 0.9rem;
+	}
+
+	.meta {
+		color: var(--tierra);
+	}
+
+	.consejo {
+		padding: 0.9rem 1rem;
+		background: white;
+		border: 1px solid #e4ddcc;
+		border-radius: 0.5rem;
+	}
+
+	#mapa-recorrido {
+		height: 360px;
+		margin: 1.25rem 0;
+		border-radius: 0.5rem;
+		/* Leaflet usa z-index altos por dentro; esto los encierra en el mapa. */
+		isolation: isolate;
+	}
+
+	.boton {
+		display: inline-block;
+		padding: 0.6rem 1rem;
+		background: var(--verde);
+		color: white;
+		text-decoration: none;
+		border-radius: 0.4rem;
+	}
+
+	.paradas {
+		list-style: none;
+		margin: 1.75rem 0 0;
+		padding: 0;
+	}
+
+	.paradas li {
+		display: flex;
+		gap: 1rem;
+		padding: 1rem 0;
+		border-top: 1px solid #e4ddcc;
+	}
+
+	.numero {
+		flex: none;
+		width: 30px;
+		height: 30px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: var(--verde-oscuro);
+		color: white;
+		font-weight: 700;
+		border-radius: 50%;
+	}
+
+	.paradas h2 {
+		margin: 0;
+		font-size: 1.15rem;
+	}
+
+	.paradas p {
+		margin: 0.25rem 0 0;
+	}
+
+	.paradas .detalle {
+		font-size: 0.9rem;
+		color: var(--gris);
+	}
+</style>

@@ -9,6 +9,6 @@ lat: -28.3928062
 lng: -57.8877706
 direccion: "Plaza Vera (Junín y San Juan), Concepción del Yaguareté Corá"
 entrada: "Consultar en el lugar"
-foto: "https://lh3.googleusercontent.com/place-photos/AG9NLjBwb38493exBtinYZtf4ON-m0UwG3qGcZ0ZpSPlKx3lzHa93qmpmLmUXJeBtKhNGG-bFkhC7yRN12Y6WxmcIp4PaHGKGd6PPhlZdzua2bP3piifxwfaQ7CWVGs6zK2Tmtk6mWLSMv-kGhB1=s800-w720-h540"
+foto: "belgrano"
 fuente: "https://culturacorrientes.com/museo-historico-general-manuel-belgrano-concepcion-del-yaguarete-cora/"
 ---

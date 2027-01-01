@@ -49,3 +49,21 @@ Restricciones que la IA debe respetar siempre:
 - **Deploy en GitHub Pages** vía GitHub Actions.
 - Prioridad en **SEO** y rendimiento (es lo que vuelve útil el sitio y luce en
   el portfolio).
+
+## Memoria del proyecto (Notion)
+
+El estado, lo que falta, las decisiones y la bitácora viven en Notion:
+https://app.notion.com/p/4475cdb92c6881edb056e4decea2807c
+
+- **Al empezar cada sesión:** leé esa página con el conector de Notion antes de
+  proponer o tocar algo. Si no coincide con el código, avisá.
+- **Al terminar una tarea o cuando él diga que cierra:** actualizá en esa página
+  el estado y los pendientes, sumá las decisiones con fecha y motivo, y agregá
+  una entrada en la bitácora (qué se hizo, qué quedó a medias, próximo paso).
+  Marcá cada dato como `hecho`, `propuesta` o `desconocido`.
+- **Si Notion no está disponible:** decilo al empezar, no inventes el estado, y
+  al cerrar dejale en el chat el texto listo para pegar.
+- **Qué va en cada lado:** estado y decisiones en Notion; arquitectura y detalle
+  técnico en DOCUMENTACION.md. No dupliques.
+- **Este repo es público:** no copies acá contenido de Notion, datos personales,
+  nombres de clientes ni credenciales.
